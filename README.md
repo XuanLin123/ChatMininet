@@ -5,8 +5,6 @@
 並由一個可對話的 **Agent**(支援 Claude / Gemini)透過工具操作網路、查看偵測事件並下達處置;
 同時提供 **Telegram** 告警推播與遠端指令的閉環。
 
-> 本專案以開源專案 **ChatSDN** 為基礎延伸,新增攻防演練、偵測/封鎖、量化實驗框架與 Telegram 整合。
-
 ---
 
 ## 功能概觀
@@ -138,9 +136,3 @@ webhook 伺服器會驗證 `X-Telegram-Bot-Api-Secret-Token` 標頭並過濾 cha
 - **切勿提交機密**:`agent/.env`、`scripts/logs/`、`scripts/run/` 已列入 `.gitignore`。
 - 本平台僅供**授權環境下的教學與研究**(本機虛擬網路、CTF、滲透測試演練)使用。
 - 使用 ngrok 對外暴露 webhook 時,務必設定 `secret_token` 並限制 chat id,避免未授權存取。
-
----
-
-## 致謝
-
-本專案以 **ChatSDN** 為基礎進行延伸開發。
