@@ -134,5 +134,4 @@ webhook 伺服器會驗證 `X-Telegram-Bot-Api-Secret-Token` 標頭並過濾 cha
 ## 安全須知
 
 - **切勿提交機密**:`agent/.env`、`scripts/logs/`、`scripts/run/` 已列入 `.gitignore`。
-- 本平台僅供**授權環境下的教學與研究**(本機虛擬網路、CTF、滲透測試演練)使用。
 - 使用 ngrok 對外暴露 webhook 時,務必設定 `secret_token` 並限制 chat id,避免未授權存取。
