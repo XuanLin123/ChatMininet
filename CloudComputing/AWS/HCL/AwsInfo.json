@@ -1,0 +1,169 @@
+{
+    "providers": [
+        "us-east-1"
+    ],
+    "vpc": [
+        {
+            "name": "mark-vpc",
+            "ip_range": "10.0.1.0/24",
+            "security_groups": [
+                "Allow HTTP",
+                "Allow SSH"
+            ],
+            "region": "us-east-1a"
+        }
+    ],
+    "subnet": {
+        "mark-vpc": [
+            {
+                "name": "mark-vpc-subnet1",
+                "vpc-id": "mark-vpc",
+                "cidr-block": "10.0.1.0/24",
+                "avalible-zone": "us-east-1a"
+            }
+        ]
+    },
+    "internet-gateway": {
+        "mark-vpc": [
+            {
+                "name": "mark-vpc-igw",
+                "vpc-id": "mark-vpc"
+            }
+        ]
+    },
+    "route-table": {
+        "mark-vpc": [
+            {
+                "name": "mark-vpc-rt",
+                "vpc-id": "mark-vpc",
+                "route": [
+                    {
+                        "subnet-id": "mark-vpc-subnet1"
+                    }
+                ]
+            }
+        ]
+    },
+    "security-group": {
+        "mark-vpc": {
+            "name": "mark-vpc-sg",
+            "vpc-id": "mark-vpc",
+            "description": "security for mark-vpc : Allow HTTP , Allow SSH",
+            "ingress": [
+                {
+                    "from-port": 80,
+                    "to-port": 80,
+                    "protocol": "tcp",
+                    "cidr-blocks": "0.0.0.0/0"
+                },
+                {
+                    "from-port": 22,
+                    "to-port": 22,
+                    "protocol": "tcp",
+                    "cidr-blocks": "0.0.0.0/0"
+                }
+            ],
+            "egress": []
+        },
+        "EC2-1": {
+            "name": "EC2-1-sg",
+            "vpc-id": "mark-vpc",
+            "description": "security for ec2--EC2-1",
+            "ingress": [
+                {
+                    "from-port": 443,
+                    "to-port": 443,
+                    "protocol": "tcp",
+                    "cidr-blocks": "0.0.0.0/0"
+                }
+            ],
+            "egress": [
+                {
+                    "from-port": 0,
+                    "to-port": 0,
+                    "protocol": "-1",
+                    "cidr-blocks": "0.0.0.0/0"
+                }
+            ]
+        },
+        "EC2-2": {
+            "name": "EC2-2-sg",
+            "vpc-id": "mark-vpc",
+            "description": "security for ec2--EC2-2",
+            "ingress": [
+                {
+                    "from-port": 443,
+                    "to-port": 443,
+                    "protocol": "tcp",
+                    "cidr-blocks": "0.0.0.0/0"
+                }
+            ],
+            "egress": [
+                {
+                    "from-port": 0,
+                    "to-port": 0,
+                    "protocol": "-1",
+                    "cidr-blocks": "0.0.0.0/0"
+                }
+            ]
+        }
+    },
+    "ec2": [
+        {
+            "name": "EC2-1",
+            "ip": "10.0.1.4",
+            "security_groups": [
+                "mark-vpc-sg",
+                "EC2-1-sg"
+            ],
+            "operating_system": "ami-005fc0f236362e99f",
+            "Hardware_requirement": "t2.micro",
+            "key_pair": "markhost",
+            "enable_ssmagent": true,
+            "all_traffic_in": true,
+            "IamInstanceProfile": "SSMInstanceProfile",
+
+            "avaliable_zone": [
+                "us-east-1a"
+            ],
+            "subnet": [
+                "mark-vpc-subnet1"
+            ],
+            "associate_public_ip_address": true
+        },
+        {
+            "name": "EC2-2",
+            "ip": "10.0.1.5",
+            "security_groups": [
+                "EC2-2-sg",
+                "mark-vpc-sg"
+            ],
+            "operating_system": "ami-005fc0f236362e99f",
+            "Hardware_requirement": "t2.micro",
+            "key_pair": "markhost",
+            "enable_ssmagent": true,
+            "all_traffic_in": true,
+            "IamInstanceProfile": "SSMInstanceProfile",
+
+            "avaliable_zone": [
+                "us-east-1a"
+            ],
+            "subnet": [
+                "mark-vpc-subnet1"
+            ],
+            "associate_public_ip_address": true
+        }
+    ],
+    "links": [
+        {
+            "src": "mark-vpc",
+            "dest": "EC2-1",
+            "opts": {}
+        },
+        {
+            "src": "mark-vpc",
+            "dest": "EC2-2",
+            "opts": {}
+        }
+    ]
+}

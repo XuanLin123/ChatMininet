@@ -1,0 +1,202 @@
+{
+    "application": {
+        "dpctl": "",
+        "ipBase": "10.0.0.0/8",
+        "netflow": {
+            "nflowAddId": "0",
+            "nflowTarget": "",
+            "nflowTimeout": "600"
+        },
+        "openFlowVersions": {
+            "ovsOf10": "1",
+            "ovsOf11": "0",
+            "ovsOf12": "0",
+            "ovsOf13": "0"
+        },
+        "sflow": {
+            "sflowHeader": "128",
+            "sflowPolling": "30",
+            "sflowSampling": "400",
+            "sflowTarget": ""
+        },
+        "startCLI": "0",
+        "switchType": "ovs",
+        "terminalType": "xterm"
+    },
+    "controllers": [],
+    "hosts": [
+        {
+            "number": "1",
+            "opts": {
+                "hostname": "h1",
+                "nodeNum": 1,
+                "ip": "10.0.1.2",
+                "nodeType": "Host",
+                "sched": "host"
+            },
+            "x": "255",
+            "y": "224"
+        },
+        {
+            "number": "2",
+            "opts": {
+                "hostname": "h2",
+                "nodeNum": 2,
+                "ip": "10.0.2.2",
+                "nodeType": "Host",
+                "sched": "host"
+            },
+            "x": "455",
+            "y": "224"
+        },
+        {
+            "number": "3",
+            "opts": {
+                "hostname": "h3",
+                "nodeNum": 3,
+                "ip": "10.0.3.2",
+                "nodeType": "Host",
+                "sched": "host"
+            },
+            "x": "655",
+            "y": "224"
+        },
+        {
+            "number": "4",
+            "opts": {
+                "hostname": "h4",
+                "nodeNum": 4,
+                "ip": "10.0.3.3",
+                "nodeType": "Host",
+                "sched": "host"
+            },
+            "x": "855",
+            "y": "224"
+        }
+    ],
+    "links": [
+        {
+            "src": "h1",
+            "dest": "s1",
+            "opts": {}
+        },
+        {
+            "src": "s1",
+            "dest": "s2",
+            "opts": {}
+        },
+        {
+            "src": "s2",
+            "dest": "s3",
+            "opts": {}
+        },
+        {
+            "src": "h2",
+            "dest": "s2",
+            "opts": {}
+        },
+        {
+            "src": "h3",
+            "dest": "s3",
+            "opts": {}
+        },
+        {
+            "src": "h4",
+            "dest": "s3",
+            "opts": {}
+        },
+        {
+            "src": "s2",
+            "dest": "Internet",
+            "opts": {}
+        },
+        {
+            "src": "Internet",
+            "dest": "mark-vpc",
+            "opts": {}
+        },
+        {
+            "src": "mark-vpc",
+            "dest": "EC2-1",
+            "opts": {}
+        },
+        {
+            "src": "mark-vpc",
+            "dest": "EC2-2",
+            "opts": {}
+        }
+    ],
+    "switches": [
+        {
+            "number": "1",
+            "opts": {
+                "controllers": [],
+                "hostname": "s1",
+                "netflow": "0",
+                "nodeNum": 1,
+                "sflow": "0",
+                "switchIP": "",
+                "switchType": "default"
+            },
+            "x": "392",
+            "y": "334"
+        },
+        {
+            "number": "2",
+            "opts": {
+                "controllers": [],
+                "hostname": "s2",
+                "netflow": "0",
+                "nodeNum": 2,
+                "sflow": "0",
+                "switchIP": "",
+                "switchType": "default"
+            },
+            "x": "592",
+            "y": "334"
+        },
+        {
+            "number": "3",
+            "opts": {
+                "controllers": [],
+                "hostname": "s3",
+                "netflow": "0",
+                "nodeNum": 3,
+                "sflow": "0",
+                "switchIP": "",
+                "switchType": "default"
+            },
+            "x": "792",
+            "y": "334"
+        }
+    ],
+    "version": "2",
+    "aws": {
+        "vpc": [
+            {
+                "name": "mark-vpc",
+                "ip_range": "10.0.1.0/24",
+                "security_groups": [
+                    "Allow HTTP",
+                    "Allow SSH"
+                ]
+            }
+        ],
+        "ec2": [
+            {
+                "name": "EC2-1",
+                "ip": "10.0.1.4",
+                "security_groups": [
+                    "vpc-rules"
+                ]
+            },
+            {
+                "name": "EC2-2",
+                "ip": "10.0.1.5",
+                "security_groups": [
+                    "vpc-rules"
+                ]
+            }
+        ]
+    }
+}

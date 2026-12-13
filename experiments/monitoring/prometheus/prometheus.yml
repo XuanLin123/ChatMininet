@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    system: chatmininet
+
+scrape_configs:
+  # Faucet 控制器內建 Prometheus 匯出（控制面：packet-in、flowmod、dp_status、錯誤…）
+  - job_name: faucet
+    static_configs:
+      - targets: ['127.0.0.1:9302']
+        labels: {component: controller}
+
+  # 自製事件 exporter（偵測事件流、偵測器存活、服務探針）
+  - job_name: chatmininet_events
+    static_configs:
+      - targets: ['127.0.0.1:9305']
+        labels: {component: detection}
+
+  # Prometheus 自身
+  - job_name: prometheus
+    static_configs:
+      - targets: ['127.0.0.1:9090']

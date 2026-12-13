@@ -1,0 +1,187 @@
+{
+  "uid": "chatmininet-main",
+  "title": "ChatMininet 偵測與防禦監控",
+  "tags": ["chatmininet", "sdn", "security"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "偵測事件速率（依攻擊類型, events/s）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 25, "lineInterpolation": "stepAfter", "showPoints": "never" },
+          "unit": "cps", "min": 0
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "sum by (attack_type) (rate(chatmininet_events_total[30s]))", "legendFormat": "{{attack_type}}" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Faucet 控制面 Packet-In 速率（/s）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 20, "lineInterpolation": "smooth", "showPoints": "never" },
+          "unit": "cps", "min": 0, "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "rate(of_packet_ins_total{dp_name=\"s1\"}[30s])", "legendFormat": "s1 packet-in/s" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "piechart",
+      "title": "累計偵測事件（依攻擊類型）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "pieType": "donut", "legend": { "displayMode": "table", "placement": "right", "values": ["value"] }
+      },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "sum by (attack_type) (chatmininet_events_total)", "legendFormat": "{{attack_type}}", "instant": true }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "piechart",
+      "title": "自動封鎖占比",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "pieType": "pie", "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }
+      },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "sum by (auto_blocked) (chatmininet_events_total)", "legendFormat": "auto_blocked={{auto_blocked}}", "instant": true }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "資料平面狀態（s1）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "UP", "color": "green" }, "0": { "text": "DOWN", "color": "red" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "dp_status{dp_name=\"s1\"}", "legendFormat": "s1", "instant": true }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "距上次偵測（秒）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 12 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 0 }, { "color": "yellow", "value": 60 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "chatmininet_last_event_age_seconds", "legendFormat": "age", "instant": true }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Faucet FlowMod 下發速率（/s）＋ OF 錯誤",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "showPoints": "never" }, "unit": "cps", "min": 0 },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "OF 錯誤累計" }, "properties": [ { "id": "custom.axisPlacement", "value": "right" }, { "id": "unit", "value": "short" } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "rate(of_flowmsgs_sent_total{dp_name=\"s1\"}[30s])", "legendFormat": "FlowMod/s" },
+        { "refId": "B", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "of_errors_total{dp_name=\"s1\"}", "legendFormat": "OF 錯誤累計" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "偵測器存活",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "執行中", "color": "green" }, "0": { "text": "停止", "color": "red" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value_and_name", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "chatmininet_detector_up", "legendFormat": "{{detector}}", "instant": true }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "最近偵測到的攻擊強度（pps，對數軸；遠超各偵測門檻）",
+      "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cps", "min": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 100 }, { "color": "red", "value": 1000 } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient", "orientation": "horizontal", "valueMode": "color",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "" }, "minVizHeight": 24
+      },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "chatmininet-prom" },
+          "expr": "chatmininet_last_attack_pps > 0", "legendFormat": "{{attack_type}}", "instant": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+# ChatMininet 監控堆疊：Prometheus + Grafana
+# 採 host network，讓 Prometheus 能直接抓本機 Faucet(9302) 與事件 exporter(9305)。
+# 事件 exporter 以「主機行程」方式另跑（start_monitoring.sh 會啟動），不在本 compose 內，
+# 因為它需讀 scripts/logs/event_queue.jsonl 並掃 /proc 判斷偵測器存活。
+#
+# 啟動：docker compose up -d
+# 入口：Grafana http://127.0.0.1:3000  (匿名 Viewer 已開，免登入看儀表板)
+#       Prometheus http://127.0.0.1:9090
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.2
+    container_name: cm_prometheus
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - cm_prom_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.listen-address=127.0.0.1:9090'
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: cm_grafana
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - GF_SERVER_HTTP_ADDR=127.0.0.1
+      - GF_SERVER_HTTP_PORT=3000
+      # 匿名存取（Viewer）→ 截圖/展示免登入；正式操作仍可用 admin/admin 登入
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_USERS_DEFAULT_THEME=light
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      # 伺服器端渲染（截圖用）
+      - GF_RENDERING_SERVER_URL=http://127.0.0.1:8081/render
+      - GF_RENDERING_CALLBACK_URL=http://127.0.0.1:3000/
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - cm_grafana_data:/var/lib/grafana
+
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.5
+    container_name: cm_renderer
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - HTTP_HOST=127.0.0.1
+      - HTTP_PORT=8081
+
+volumes:
+  cm_prom_data:
+  cm_grafana_data:

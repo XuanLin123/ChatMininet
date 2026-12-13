@@ -1,0 +1,74 @@
+{
+    "ReservationId": "" ,
+    "OwnerId"      : "" ,
+    "Groups"       : [] ,
+    "Instances"    : [
+        {
+            "Architecture"        : "" ,
+            "BlockDeviceMappings" : [] ,
+            "ClientToken"         : "" ,
+            "EbsOptimized"        : false , 
+            "EnaSupport"          : true  , 
+            "Hypervisor"          : "" ,
+            "NetworkInterfaces"   : [] ,
+            "RootDeviceName"      : "/dev/sda1" , 
+            "RootDeviceType"      : "ebs" , 
+            "SecurityGroups"      : [] , 
+            "StateReason"         : {
+                "Code"    : "Client.UserInitiatedShutdown" , 
+                "Message" : "Client.UserInitiatedShutdown: User initiated shutdown"
+            } , 
+            "Tags": [
+                {
+                    "Key"   : "Name" , 
+                    "Value" : "Terraform_Instance"
+                }
+            ] , 
+            "VirtualizationType" : "hvm" , 
+            "CpuOptions"                       : { "CoreCount" : 1 , "ThreadsPerCore" : 1 } , 
+            "CapacityReservationSpecification" : {"CapacityReservationPreference" : "open"} , 
+            "HibernationOptions"               : {"Configured" : false} , 
+            "MetadataOptions": {
+                "State"            : "pending"  , 
+                "HttpTokens"       : "optional" , 
+                "HttpPutResponseHopLimit" : 1   , 
+                "HttpEndpoint"     : "enabled"  , 
+                "HttpProtocolIpv6" : "disabled" , 
+                "InstanceMetadataTags" : "disabled"
+            } , 
+            "EnclaveOptions": {
+                "Enabled": false
+            },
+            "BootMode": "uefi-preferred",
+            "PlatformDetails": "Linux/UNIX",
+            "UsageOperation": "RunInstances",
+            "UsageOperationUpdateTime": "2024-11-04T13:29:37+00:00",
+            "MaintenanceOptions": {
+                "AutoRecovery": "default"
+            },
+            "CurrentInstanceBootMode": "legacy-bios",
+            "InstanceId": "i-01faffb5d04307ea3",
+            "ImageId": "ami-005fc0f236362e99f",
+            "State": {
+                "Code": 48,
+                "Name": "terminated"
+            },
+            "PrivateDnsName": "",
+            "PublicDnsName": "",
+            "StateTransitionReason": "User initiated (2024-11-04 13:34:38 GMT)",
+            "KeyName": "markhost",
+            "AmiLaunchIndex": 0,
+            "ProductCodes": [],
+            "InstanceType": "t2.micro",
+            "LaunchTime": "2024-11-04T13:29:37+00:00",
+            "Placement": {
+                "GroupName": "",
+                "Tenancy": "default",
+                "AvailabilityZone": "us-east-1a"
+            },
+            "Monitoring": {
+                "State": "disabled"
+            }
+        }
+    ]
+}

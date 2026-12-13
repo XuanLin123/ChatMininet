@@ -1,0 +1,116 @@
+{{- range .Providers }}
+provider "aws" {
+  region = "{{ . }}"
+}
+{{- end }}
+
+{{- range .VPC }}
+resource "aws_vpc" "{{ replace .Name "-" "_" }}" {
+  cidr_block = "{{ .IPRange }}"
+  tags = {
+    Name = "{{ .Name }}"
+  }
+}
+{{- end }}
+
+{{- range $vpcName, $subnets := .Subnet }}
+{{- range $subnet := $subnets }}
+resource "aws_subnet" "{{ replace $subnet.Name "-" "_" }}" {
+  vpc_id            = aws_vpc.{{ replace $subnet.VPCID "-" "_" }}.id
+  cidr_block        = "{{ $subnet.CIDRBlock }}"
+  availability_zone = "{{ $subnet.AvailabilityZone }}"
+  tags = {
+    Name = "{{ $subnet.Name }}"
+  }
+}
+{{- end }}
+{{- end }}
+
+{{- range $vpcName, $igws := .InternetGateway }}
+{{- range $igw := $igws }}
+resource "aws_internet_gateway" "{{ replace $igw.Name "-" "_" }}" {
+  vpc_id = aws_vpc.{{ replace $igw.VPCID "-" "_" }}.id
+  tags = {
+    Name = "{{ $igw.Name }}"
+  }
+}
+{{- end }}
+{{- end }}
+
+{{- range $vpcName, $routeTables := .RouteTable }}
+{{- range $routeTable := $routeTables }}
+resource "aws_route_table" "{{ replace $routeTable.Name "-" "_" }}" {
+    vpc_id = aws_vpc.{{ replace $routeTable.VPCID "-" "_" }}.id
+
+    route {
+        cidr_block = "0.0.0.0/0"
+        gateway_id = {{- range $igw := index $.InternetGateway $routeTable.VPCID }} aws_internet_gateway.{{ replace $igw.Name "-" "_" }}.id
+            {{- end }}
+    }
+
+    tags = {
+        Name = "{{ $routeTable.Name }}"
+    }
+}
+
+{{- range $route := $routeTable.Route }}
+resource "aws_route_table_association" "{{ replace $routeTable.Name "-" "_" }}_assoc" {
+  subnet_id = aws_subnet.{{ replace $route.SubnetID "-" "_" }}.id
+  route_table_id = aws_route_table.{{ replace $routeTable.Name "-" "_" }}.id
+}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- range $sg := .SecurityGroup}}
+resource "aws_security_group" "{{ replace $sg.Name "-" "_" }}" {
+  name        = "{{ $sg.Name }}"
+  vpc_id      = aws_vpc.{{ replace $sg.VPCID "-" "_" }}.id
+  description = "{{ $sg.Description }}"
+
+  {{- range $ingress := $sg.Ingress}}
+  ingress {
+    from_port   = {{ $ingress.FromPort }}
+    to_port     = {{ $ingress.ToPort }}
+    protocol    = "{{ $ingress.Protocol }}"
+    cidr_blocks = ["{{ $ingress.CidrBlocks }}"]
+  }
+  {{- end }}
+
+  {{- range $egress := $sg.Egress}}
+  egress {
+    from_port   = {{ $egress.FromPort }}
+    to_port     = {{ $egress.ToPort }}
+    protocol    = "{{ $egress.Protocol }}"
+    cidr_blocks = ["{{ $egress.CidrBlocks }}"]
+  }
+  {{- end }}
+
+  tags = {
+    Name = "{{ $sg.Name }}"
+  }
+}
+{{- end }}
+
+{{- range $ec2 := .EC2 }}
+resource "aws_instance" "{{ replace $ec2.Name "-" "_" }}" {
+  ami               = "{{ $ec2.OperatingSystem }}"
+  instance_type     = "{{ $ec2.HardwareRequirement }}"
+  subnet_id         = aws_subnet.{{ replace (index $ec2.Subnet 0) "-" "_" }}.id
+  availability_zone = "{{ (index $ec2.AvailabilityZone 0) }}"
+  key_name          = "{{ $ec2.KeyPair }}"
+  private_ip        = "{{ $ec2.IP }}"
+  associate_public_ip_address = {{ $ec2.AssociatePublicIp }}
+  iam_instance_profile = "{{ $ec2.IamInstanceProfile }}"
+
+  vpc_security_group_ids = [
+    {{- range $index, $sg := $ec2.SecurityGroups }}
+      aws_security_group.{{ replace $sg "-" "_" }}.id , 
+    {{- end }}
+  ]
+
+  tags = {
+    Name = "{{ $ec2.Name }}"
+  }
+}
+{{- end }}

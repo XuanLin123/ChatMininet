@@ -1,0 +1,33 @@
+{
+    "hosts": [
+        {"id": "h1", "name": "h1", "ip": "10.0.1.2", "x": "255", "y": "224"},
+        {"id": "h2", "name": "h2", "ip": "10.0.2.2", "x": "455", "y": "224"}, 
+        {"id": "h3", "name": "h3", "ip": "10.0.3.2", "x": "655", "y": "224"}, 
+        {"id": "h4", "name": "h4", "ip": "10.0.3.3", "x": "855", "y": "224"}
+    ], 
+    "switches": [
+        {"id": "s1", "name": "s1", "x": "392", "y": "334"}, 
+        {"id": "s2", "name": "s2", "x": "592", "y": "334"}, 
+        {"id": "s3", "name": "s3", "x": "792", "y": "334"}
+    ], 
+    
+    "aws_vpc": [
+        {"name": "mark-vpc", "ip_range": "10.0.1.0/24", "security_groups": ["Allow HTTP", "Allow SSH"]}
+    ], 
+    "ec2_instances": [
+        {"name": "EC2-1", "ip" : "10.0.1.4", "security_groups": ["vpc-rules"]}, 
+        {"name": "EC2-2", "ip" : "10.0.1.5", "security_groups": ["vpc-rules"]}
+    ], 
+        
+    "links": [
+        {"id": "link1",  "endpoints": ["h1", "s1"]}, 
+        {"id": "link2",  "endpoints": ["s1", "s2"]},
+        {"id": "link3",  "endpoints": ["s2", "s3"]}, 
+        {"id": "link4",  "endpoints": ["h2", "s2"]}, 
+        {"id": "link5",  "endpoints": ["h3", "s3"]}, 
+        {"id": "link6",  "endpoints": ["h4", "s3"]}, 
+        {"id": "link7",  "endpoints": ["s2", "Internet"]}, 
+        {"id": "link8",  "endpoints": ["Internet", "mark-vpc"]}, 
+        {"id": "link9",  "endpoints": ["mark-vpc", "EC2-1"]}, 
+        {"id": "link10", "endpoints": ["mark-vpc", "EC2-2"]}]
+}

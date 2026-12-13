@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+# 機密：各環境自填，提供 .env.example 當範本
+agent/.env
+.env
+
+# 執行期產物（log / pid / 事件佇列）
+scripts/logs/
+scripts/run/
+/tmp/faucet.yaml

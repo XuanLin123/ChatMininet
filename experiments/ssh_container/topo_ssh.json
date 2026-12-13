@@ -1,0 +1,264 @@
+{
+  "routers": [
+    {
+      "id": "Border",
+      "name": "Border",
+      "ip_addresses": [
+        "10.0.0.2/30",
+        "192.168.0.254/30"
+      ],
+      "x": 400,
+      "y": 50,
+      "routes": [
+        {
+          "dst": "192.168.10.0/24",
+          "via": "192.168.0.253"
+        },
+        {
+          "dst": "192.168.20.0/24",
+          "via": "192.168.0.253"
+        },
+        {
+          "dst": "10.0.10.0/24",
+          "via": "10.0.0.1"
+        },
+        {
+          "dst": "10.0.20.0/24",
+          "via": "10.0.0.1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "name": "r1",
+      "ip_addresses": [
+        "10.0.0.1/30",
+        "10.0.10.1/24",
+        "10.0.20.1/24"
+      ],
+      "x": 200,
+      "y": 200,
+      "routes": [
+        {
+          "dst": "default",
+          "via": "10.0.0.2"
+        }
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "id": "HTTP_ext",
+      "name": "HTTP_ext",
+      "ip_address": "10.0.10.10",
+      "x": 150,
+      "y": 600
+    },
+    {
+      "id": "client_ext",
+      "name": "client_ext",
+      "ip_address": "10.0.20.10",
+      "x": 300,
+      "y": 600
+    },
+    {
+      "id": "h1",
+      "name": "h1",
+      "ip_address": "192.168.10.10",
+      "x": 500,
+      "y": 600
+    },
+    {
+      "id": "h2",
+      "name": "h2",
+      "ip_address": "192.168.10.11",
+      "x": 600,
+      "y": 600
+    },
+    {
+      "id": "HTTP",
+      "name": "HTTP",
+      "ip_address": "192.168.20.100",
+      "x": 750,
+      "y": 600
+    }
+  ],
+  "switches": [
+    {
+      "id": "s1",
+      "name": "s1",
+      "x": 600,
+      "y": 200,
+      "type": "L3_switch",
+      "ip_addresses": [
+        "192.168.0.253/30",
+        "192.168.10.1",
+        "192.168.20.1"
+      ],
+      "routes": [
+        {
+          "dst": "10.0.10.0/24",
+          "via": "192.168.0.254"
+        },
+        {
+          "dst": "10.0.20.0/24",
+          "via": "192.168.0.254"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "s4",
+      "x": 150,
+      "y": 400,
+      "type": "L2_switch"
+    },
+    {
+      "id": "s5",
+      "name": "s5",
+      "x": 300,
+      "y": 400,
+      "type": "L2_switch"
+    },
+    {
+      "id": "s2",
+      "name": "s2",
+      "x": 500,
+      "y": 400,
+      "type": "L2_switch"
+    },
+    {
+      "id": "s3",
+      "name": "s3",
+      "x": 700,
+      "y": 400,
+      "type": "L2_switch"
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "endpoints": [
+        "Border",
+        "r1"
+      ],
+      "params": {
+        "bw": 20,
+        "delay": "20ms",
+        "loss": 1
+      }
+    },
+    {
+      "id": "l2",
+      "endpoints": [
+        "Border",
+        "s1"
+      ],
+      "params": {
+        "bw": 100,
+        "delay": "5ms",
+        "loss": 0.1
+      }
+    },
+    {
+      "id": "l3",
+      "endpoints": [
+        "r1",
+        "s4"
+      ],
+      "params": {
+        "bw": 100,
+        "delay": "1ms",
+        "loss": 0
+      }
+    },
+    {
+      "id": "l4",
+      "endpoints": [
+        "r1",
+        "s5"
+      ]
+    },
+    {
+      "id": "l5",
+      "endpoints": [
+        "s1",
+        "s2"
+      ],
+      "params": {
+        "bw": 1000,
+        "delay": "0.2ms",
+        "loss": 0
+      }
+    },
+    {
+      "id": "l6",
+      "endpoints": [
+        "s1",
+        "s3"
+      ]
+    },
+    {
+      "id": "l7",
+      "endpoints": [
+        "s4",
+        "HTTP_ext"
+      ],
+      "params": {
+        "bw": 100,
+        "delay": "1ms",
+        "loss": 0
+      }
+    },
+    {
+      "id": "l8",
+      "endpoints": [
+        "s5",
+        "client_ext"
+      ]
+    },
+    {
+      "id": "l9",
+      "endpoints": [
+        "s2",
+        "h1"
+      ],
+      "params": {
+        "bw": 1000,
+        "delay": "0.1ms",
+        "loss": 0
+      }
+    },
+    {
+      "id": "l10",
+      "endpoints": [
+        "s2",
+        "h2"
+      ]
+    },
+    {
+      "id": "l11",
+      "endpoints": [
+        "s3",
+        "HTTP"
+      ]
+    },
+    {
+      "id": "l12",
+      "endpoints": [
+        "s3",
+        "sshtgt"
+      ]
+    }
+  ],
+  "dockers": [
+    {
+      "id": "sshtgt",
+      "name": "sshtgt",
+      "ip": "192.168.20.50/24",
+      "img": "cm-sshtgt:latest",
+      "x": 750,
+      "y": 720
+    }
+  ]
+}
